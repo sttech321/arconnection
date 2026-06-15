@@ -1,0 +1,7 @@
+ManifestFileVersion: 0
+CRC: 2408579625
+AssetBundleManifest:
+  AssetBundleInfos:
+    Info_0:
+      Name: sphere
+      Dependencies: {}

@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Jobs;
+
+use App\User;
+use App\Models\Video;
+use App\Models\Augmentation;
+use Carbon\Carbon;
+use FFMpeg;
+use Auth;
+use FFMpeg\Coordinate\Dimension;
+use FFMpeg\Format\Video\X264;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
+use App\Http\Requests\AugmentationsFormRequest;
+use Illuminate\Http\File;
+use Illuminate\Support\Str;
+use App\Models\CampaignAd;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Storage;
+
+class ConvertAlphaVideoForDownloading implements ShouldQueue
+{
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
+    public $video;
+    public $user_id;
+    public $ARGroup;
+    public $option;
+
+    public function __construct(Video $video, $user_id, $ARGroup, $option = null)
+    {
+        $this->video = $video;
+        $this->user_id = $user_id;
+        $this->ARGroup = $ARGroup;
+        $this->option = $option;
+    }
+
+    public function handle()
+    {
+
+        // create a video format...
+        $lowBitrateFormat = (new X264())->setKiloBitrate(1400)
+                                        ->setAudioChannels(2)
+                                        ->setAudioKiloBitrate(128)
+                                        ->setAudioCodec('aac')
+                                        ->setAdditionalParameters(array('-profile:v', 'baseline'));
+
+        // open the uploaded video from the right disk...
+          $vid = FFMpeg::fromDisk($this->video->disk)
+            ->open($this->video->path)
+        // add the 'resize' filter...
+            ->addFilter(function ($filters) {
+                $filters->resize(new Dimension(1280, 1440));
+            })
+        // call the 'export' method...
+            ->export()
+        // tell the MediaExporter to which disk and in which format we want to export...
+            ->toDisk('s3')
+
+            ->inFormat($lowBitrateFormat);
+
+        $path_to_old_file = $this->video->path;
+
+        if ($this->option == 'augmentations') {
+            // call the 'save' method with a filename...
+            $vidpath = 'augmentations/' . $this->user_id .'_'. $this->ARGroup  .'_'. $this->video->title . '/' .  md5($this->video->original_name) . '_' . $this->user_id .  '_id_' . $this->video->id . '.mp4';
+            $vidpath = str_replace(' ', '_', $vidpath);
+
+        } elseif ($this->option == 'ads') {
+
+            // To get the subfolders i.e: array:4 [ 0 => "ads", 1 => "videos", 2 => "SaKbU9BLu8lx2cwsVj9RsqAl8V2dHhbE1c63on5j.mp4"]
+            $folders = explode("/", $this->video->path);
+
+            // To get the filename  without extension
+            $file_name = explode(".", $folders[2]);
+
+            // To save the converted file in the same folder that the original one
+            $vidpath = 'ads/videos/' . $file_name[0] .'_transcoded_' . Str::random(5) . '.mp4';
+
+            $vidpath = str_replace(' ', '_', $vidpath);
+        }
+
+        $vid->save($vidpath);
+
+        // update the database so we know the conversion is done!
+        $this->video->update([
+            'path' => $vidpath,
+            'converted_for_downloading_at' => Carbon::now()
+        ]);
+
+        $disk = Config::get('clouds.CLOUD_DISK');
+        $arID = Augmentation::where('video_id', $this->video->id);
+        $arID->update([
+            'video_url' => $vidpath,
+            'live_video_url' => $disk . $vidpath,
+            'status' => 'staged',
+        ]);
+
+        $campaignAd = CampaignAd::where('video_id', $this->video->id)->first();
+
+        if ($campaignAd) {
+            $campaignAd->video_url = $vidpath;
+            $campaignAd->save();
+        }
+
+        FFMpeg::cleanupTemporaryFiles();
+
+        Storage::disk('s3')->delete($path_to_old_file);
+    }
+}

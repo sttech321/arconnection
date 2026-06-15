@@ -1,0 +1,117 @@
+
+
+@import "./../../../node_modules/bootstrap/less/bootstrap";
+
+// @import "./spark/spark";
+@import "./../../../vendor/laravel/spark/resources/assets/less/spark";
+
+@import (inline) "googlefonts.css";
+@import (inline) "arCreate.css";
+// Body
+//$body-bg: #f5f8fa;
+	@body-bg:#ffffff;
+  @accent_color: #0099cc;
+
+  @arLogo-color:#dd3300;
+  @baseLogo-color:#000;
+  @extLogo-color:#666;
+
+  @selected-litecolor:#2ef736;
+  @deselected-litecolor:#b20303;
+
+  @selected-basecolor:#1c8e20;
+  @deselected-basecolor:#7c7575;
+
+  @text-color: #000000;
+
+  @team-color:#000;
+
+	.smallAR{
+background-color: #FFFFFF;
+		img{
+
+		width:120px;
+
+		}
+		h5{
+			margin:0px;
+		}
+		h6{
+			margin:1px;
+		}
+	}
+
+.brandART{
+font-weight: 800;
+	color:red;
+	// font-size:24px;
+	font-family:playball;
+}
+
+.brandARtext{
+	font-weight: 800;
+	color:black;
+	// font-size:24px;
+}
+
+
+.publishBtn{
+	height:70px;
+	background-color:@accent_color;
+}
+.createBtn{
+	height:70px;
+	background-color:#4CAF50;
+}
+
+  .selected-color{
+    float:right;
+    background-color:@selected-basecolor;
+    margin-right:0px;
+    border-left: 6px solid @selected-litecolor;
+  }
+  .deselected-color{
+    float:right;
+    background-color:@deselected-basecolor;
+    margin-right:0px;
+    border-left: 6px solid @deselected-litecolor;
+  }
+.team-base{
+
+  display:block;
+	align-items: center;
+	margin: 20px;
+  height:80px;
+	width: auto;
+
+
+  font-family:'Open Sans', sans-serif;
+	font-weight: 600;
+  font-size:1.3em;
+
+}
+.team-color{
+
+  background-color:#ffffff;
+  color:  @team-color;
+	padding: 10px;
+	padding-bottom:10px;
+  border: 1px solid #0099cc;
+  border-radius: 20px;
+    strong{color:@accent_color;}
+}
+
+.team-color img{
+	clip-path: circle(60px at center);
+}
+
+.team-photo-icon{
+  height:50px;
+	margin-left: 7px;
+
+}
+
+.arAudio{
+  max-width:270px;
+
+}

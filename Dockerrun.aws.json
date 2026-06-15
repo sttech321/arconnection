@@ -1,0 +1,82 @@
+{
+  "AWSEBDockerrunVersion": 2,
+  "volumes": [
+    {
+      "name": "application",
+      "host": {
+        "sourcePath": "/var/app/current"
+      }
+    },
+    {
+      "name": "nginx-conf",
+      "host": {
+        "sourcePath": "/var/app/current/phpdocker/nginx/conf.d"
+      }
+    },
+    {
+      "name": "nginx-supervisor",
+      "host": {
+        "sourcePath": "/var/app/current/phpdocker/php-fpm/supervisord.conf"
+      }
+    },
+    {
+      "name": "php-ini",
+      "host": {
+        "sourcePath": "/var/app/current/phpdocker/php-fpm/php-ini-production-overrides.ini"
+      }
+    }
+  ],
+  "containerDefinitions": [
+    {
+      "name": "php-fpm",
+      "image": "176577321654.dkr.ecr.us-east-1.amazonaws.com/arconnex:latest",
+      "essential": true,
+      "memory": 1024,
+      "mountPoints": [
+        {
+          "sourceVolume": "application",
+          "containerPath": "/application",
+          "readOnly": false
+        },
+        {
+          "sourceVolume": "php-ini",
+          "containerPath": "/etc/php/7.3/fpm/conf.d/99-overrides.ini",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "name": "webserver",
+      "image": "nginx",
+      "environment": [],
+      "essential": true,
+      "memory": 1024,
+      "portMappings": [
+        {
+          "hostPort": 80,
+          "containerPort": 80
+        }
+      ],
+      "links": [
+        "php-fpm"
+      ],
+      "mountPoints": [
+        {
+          "sourceVolume": "nginx-conf",
+          "containerPath": "/etc/nginx/conf.d",
+          "readOnly": true
+        },
+        {
+          "sourceVolume": "nginx-supervisor",
+          "containerPath": "/etc/supervisor/conf.d/laravel-worker.conf",
+          "readOnly": true
+        },
+        {
+          "sourceVolume": "application",
+          "containerPath": "/application",
+          "readOnly": false
+        }
+      ]
+    }
+  ]
+}

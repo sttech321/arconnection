@@ -1,0 +1,53 @@
+/node_modules
+/public/hot
+/public/storage
+/storage/*.key
+/vendor
+/.idea
+/.vagrant
+Homestead.json
+Homestead.yaml
+npm-debug.log
+yarn-error.log
+
+# Environment & secrets (never commit)
+.env
+.env-
+.env.eb
+.env.*
+!.env.example
+forge.env
+auth.json
+
+# Postman local environment (contains OAuth secrets)
+docs/postman/ARArtisan.postman_environment.json
+docs/postman/test-oauth-client1.php
+docs/postman/list-oauth-clients.php
+docs/postman/test-oauth-token.php
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# Build / cache / logs
+/bootstrap/cache/*
+!bootstrap/cache/.gitignore
+/storage/*.key
+/public/mix-manifest.json
+
+# Backup / duplicate files
+package.jsonorig
+yarn.lock
+
+# Elastic Beanstalk local state
+.elasticbeanstalk/*
+!.elasticbeanstalk/*.cfg.yml
+!.elasticbeanstalk/*.global.yml
+
+# PHPUnit
+.phpunit.result.cache

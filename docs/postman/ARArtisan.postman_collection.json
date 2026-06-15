@@ -1,0 +1,3020 @@
+{
+    "info": {
+        "_postman_id": "76addfcb-693d-4b46-9a57-9ec141a2784e",
+        "name": "ARArtisan API",
+        "description": "Postman collection for the ARArtisan Laravel application.\n\n## Web login (required for Campaigns, Spark, Admin)\n1. Run **Auth \u2192 1. Get Login Page (CSRF + Session)**\n2. Run **Auth \u2192 2. Web Login**\n3. Postman stores session cookies automatically for later requests\n\nWithout step 1, login returns **419 Page Expired** (missing CSRF token).\n\n## Mobile API\nRun **OAuth Token** or **Guest Identity** to set `access_token` for `/api/*` routes.\n\nSee `docs/postman/README.md` and `docs/API_INTEGRATION.md`.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://127.0.0.1:8000"
+        },
+        {
+            "key": "access_token",
+            "value": ""
+        }
+    ],
+    "item": [
+        {
+            "id": "e33a5273-b628-4582-aeee-63da1600a54f",
+            "name": "Auth",
+            "item": [
+                {
+                    "id": "1b70f62a-6e31-4422-a370-903fd48db3ef",
+                    "name": "OAuth Token (Password Grant)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/oauth/token",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "oauth",
+                                "token"
+                            ]
+                        },
+                        "description": "Obtain Passport access token. Saves token to environment automatically.",
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "grant_type",
+                                    "value": "password"
+                                },
+                                {
+                                    "key": "client_id",
+                                    "value": "{{oauth_client_id}}"
+                                },
+                                {
+                                    "key": "client_secret",
+                                    "value": "{{oauth_client_secret}}"
+                                },
+                                {
+                                    "key": "username",
+                                    "value": "{{user_email}}"
+                                },
+                                {
+                                    "key": "password",
+                                    "value": "{{user_password}}"
+                                },
+                                {
+                                    "key": "scope",
+                                    "value": ""
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    const json = pm.response.json();",
+                                    "    if (json.access_token) {",
+                                    "        pm.environment.set(\"access_token\", json.access_token);",
+                                    "        pm.collectionVariables.set(\"access_token\", json.access_token);",
+                                    "    }",
+                                    "    if (json.refresh_token) {",
+                                    "        pm.environment.set(\"refresh_token\", json.refresh_token);",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "1e190693-f1db-4a23-8ef7-7c4e4c1d5997",
+                    "name": "OAuth Token (Refresh)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/oauth/token",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "oauth",
+                                "token"
+                            ]
+                        },
+                        "description": "Refresh an expired access token.",
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "grant_type",
+                                    "value": "refresh_token"
+                                },
+                                {
+                                    "key": "refresh_token",
+                                    "value": "{{refresh_token}}"
+                                },
+                                {
+                                    "key": "client_id",
+                                    "value": "{{oauth_client_id}}"
+                                },
+                                {
+                                    "key": "client_secret",
+                                    "value": "{{oauth_client_secret}}"
+                                },
+                                {
+                                    "key": "scope",
+                                    "value": ""
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    const json = pm.response.json();",
+                                    "    if (json.access_token) {",
+                                    "        pm.environment.set(\"access_token\", json.access_token);",
+                                    "        pm.collectionVariables.set(\"access_token\", json.access_token);",
+                                    "    }",
+                                    "    if (json.refresh_token) {",
+                                    "        pm.environment.set(\"refresh_token\", json.refresh_token);",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "6faf1606-58e5-4f7a-99c8-8e10bf9d62b8",
+                    "name": "Guest Identity",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/guest-identity",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "guest-identity"
+                            ]
+                        },
+                        "description": "Mobile guest login. Returns OAuth token JSON.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Guest User\",\n    \"email\": \"guest@example.com\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    const json = pm.response.json();",
+                                    "    if (json.access_token) {",
+                                    "        pm.environment.set(\"access_token\", json.access_token);",
+                                    "        pm.collectionVariables.set(\"access_token\", json.access_token);",
+                                    "    }",
+                                    "    if (json.refresh_token) {",
+                                    "        pm.environment.set(\"refresh_token\", json.refresh_token);",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "08cefb04-16e7-405b-98bb-ad628fb6e4eb",
+                    "name": "Federated Identity",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/federated-identity",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "federated-identity"
+                            ]
+                        },
+                        "description": "Mobile social login (facebook|linkedin).",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"provider\": \"facebook\",\n    \"token\": \"YOUR_SOCIAL_ACCESS_TOKEN_MIN_20_CHARS\",\n    \"deviceid\": \"abc123deviceid456789012\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    const json = pm.response.json();",
+                                    "    if (json.access_token) {",
+                                    "        pm.environment.set(\"access_token\", json.access_token);",
+                                    "        pm.collectionVariables.set(\"access_token\", json.access_token);",
+                                    "    }",
+                                    "    if (json.refresh_token) {",
+                                    "        pm.environment.set(\"refresh_token\", json.refresh_token);",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "2213a120-e498-413a-ab62-1bd4a5ff471b",
+                    "name": "1. Get Login Page (CSRF + Session)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        },
+                        "description": "**Run this first.** Fetches the login page, starts a session, and saves `csrf_token` from the page HTML. Postman also stores session cookies in its cookie jar."
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Login page loaded\", function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "const body = pm.response.text();",
+                                    "const match = body.match(/name=\"csrf-token\" content=\"([^\"]+)\"/);",
+                                    "",
+                                    "if (match) {",
+                                    "    pm.environment.set(\"csrf_token\", match[1]);",
+                                    "    pm.collectionVariables.set(\"csrf_token\", match[1]);",
+                                    "    console.log(\"CSRF token saved:\", match[1]);",
+                                    "} else {",
+                                    "    console.error(\"CSRF token not found in login page HTML\");",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "805e34f7-9fea-4515-b7a1-07f7ce303415",
+                    "name": "2. Web Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{base_url}}/login"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        },
+                        "description": "Session login for web/Spark routes.\n\n**Must run step 1 immediately before this request.**\n\nSuccess = HTTP 302 redirect to `/home`.\nFailure = HTTP 419 (missing/expired CSRF) or 422 (bad credentials).",
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf_token}}"
+                                },
+                                {
+                                    "key": "email",
+                                    "value": "{{user_email}}"
+                                },
+                                {
+                                    "key": "password",
+                                    "value": "{{user_password}}"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (!pm.environment.get(\"csrf_token\")) {",
+                                    "    console.warn(\"csrf_token is empty \u2014 run Auth \u2192 1. Get Login Page first\");",
+                                    "}"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Login successful (redirect to home)\", function () {",
+                                    "    pm.expect(pm.response.code).to.be.oneOf([200, 302]);",
+                                    "});",
+                                    "",
+                                    "if (pm.response.code === 419) {",
+                                    "    console.error(\"419 CSRF mismatch \u2014 run 1. Get Login Page immediately before Web Login\");",
+                                    "}",
+                                    "",
+                                    "const jar = pm.cookies.jar();",
+                                    "jar.get(pm.environment.get(\"base_url\") + \"/login\", function (err, cookies) {",
+                                    "    if (err) { console.error(err); return; }",
+                                    "    const session = cookies.find(c => c.name === \"laravel_session\");",
+                                    "    if (session) {",
+                                    "        pm.environment.set(\"session_cookie\", \"laravel_session=\" + session.value);",
+                                    "        console.log(\"Session cookie saved\");",
+                                    "    }",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": "7102d03d-7bbd-43a3-a0ae-aa6ae9f75f80",
+                    "name": "3. Verify Session (Current User)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/user/current",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "user",
+                                "current"
+                            ]
+                        },
+                        "description": "After Web Login, confirms session is active. Should return user JSON."
+                    }
+                }
+            ],
+            "description": "Authentication endpoints. For web login: run requests 1 \u2192 2 \u2192 3 in order."
+        },
+        {
+            "id": "5149f9df-1996-41ef-b68f-bd507e11b152",
+            "name": "Mobile API (Authenticated)",
+            "item": [
+                {
+                    "id": "69d55be7-6ebf-4dde-91fd-54d2cec92fa0",
+                    "name": "Get Current User",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/user",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "user"
+                            ]
+                        },
+                        "description": "Returns authenticated user JSON."
+                    }
+                },
+                {
+                    "id": "01001409-72cc-458b-8817-eb95134c2c09",
+                    "name": "Get Profile",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/profile",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "profile"
+                            ]
+                        },
+                        "description": "ProfileResource: userId, email, photo_url."
+                    }
+                },
+                {
+                    "id": "a5ae82a0-5fc9-43b5-83f3-41e687346ba7",
+                    "name": "Logout",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/logout",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "logout"
+                            ]
+                        },
+                        "description": "Revoke current API token."
+                    }
+                },
+                {
+                    "id": "f217163d-da2d-46db-b871-478a46fc445c",
+                    "name": "Search Experiences",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/search",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "search"
+                            ]
+                        },
+                        "description": "Paginated public AR experiences (40 per page)."
+                    }
+                },
+                {
+                    "id": "9b696131-0492-464c-ae55-f50320ff8780",
+                    "name": "Showcase Index",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/search/showcaseindex",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "search",
+                                "showcaseindex"
+                            ]
+                        },
+                        "description": "Showcase experiences (known bug: may 500)."
+                    }
+                },
+                {
+                    "id": "c87d7d7a-9955-4a84-91fb-87d47ae05e20",
+                    "name": "Experience View",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/experience/{{augmentation_name}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "experience",
+                                "{{augmentation_name}}"
+                            ]
+                        },
+                        "description": "Log AR experience view. May accept additional query/body params."
+                    }
+                },
+                {
+                    "id": "57b40dbd-4d23-4850-8889-5ce6fae076f4",
+                    "name": "My AR Clouds",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/myarclouds",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "myarclouds"
+                            ]
+                        },
+                        "description": "List user teams/clouds."
+                    }
+                },
+                {
+                    "id": "089fbfbf-318d-4b21-904b-7f5918e5917c",
+                    "name": "Pushed Experience",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/mypushedexperience/{{team_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "mypushedexperience",
+                                "{{team_id}}"
+                            ]
+                        },
+                        "description": "Get pushed experience for team."
+                    }
+                },
+                {
+                    "id": "1de29fce-6973-4a0f-835b-26f52a104b41",
+                    "name": "Deep Experience",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/getdeepexperience/{{deep_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "getdeepexperience",
+                                "{{deep_id}}"
+                            ]
+                        },
+                        "description": "Get experience by deep link target id."
+                    }
+                },
+                {
+                    "id": "ed47694b-ab30-4c78-ad81-367b0656c228",
+                    "name": "Pull Deep Link",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/pulldeeplink/{{augmentation_name}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "pulldeeplink",
+                                "{{augmentation_name}}"
+                            ]
+                        },
+                        "description": "Resolve deep link parameter."
+                    }
+                },
+                {
+                    "id": "ac8dc5b2-9e7a-4dc7-b640-176a2e1ab8c6",
+                    "name": "Serve Ad",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/ad/serve",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "ad",
+                                "serve"
+                            ]
+                        },
+                        "description": "Get ad/campaign/advertiser for serving."
+                    }
+                },
+                {
+                    "id": "afe4cdfa-8c36-4e99-bd90-45efbcdf7fcc",
+                    "name": "List Ads",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/ads",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "ads"
+                            ]
+                        },
+                        "description": "List campaign ads for current user."
+                    }
+                },
+                {
+                    "id": "bfe86898-3b62-4b19-8f6c-eccbb36b9274",
+                    "name": "Get Ad",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/ads/{{ad_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "ads",
+                                "{{ad_id}}"
+                            ]
+                        },
+                        "description": "Get single ad."
+                    }
+                },
+                {
+                    "id": "52cc509a-ee5d-4edd-94d9-81531e0b133b",
+                    "name": "Create Ad",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/ads",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "ads"
+                            ]
+                        },
+                        "description": "Create campaign ad.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Sample Ad\",\n    \"type\": 1,\n    \"video_url\": \"campaigns/videos/sample.mp4\",\n    \"call_to_action_url\": \"https://example.com\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "10f6a214-c503-4a7f-8905-d0170de4ac9b",
+                    "name": "Update Ad",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/ads/{{ad_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "ads",
+                                "{{ad_id}}"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Updated Ad\",\n    \"type\": 1,\n    \"video_url\": \"campaigns/videos/sample.mp4\",\n    \"call_to_action_url\": \"https://example.com\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "d0d3db07-67cd-4b7e-8c51-217076d0f050",
+                    "name": "Delete Ad",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/ads/{{ad_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "ads",
+                                "{{ad_id}}"
+                            ]
+                        },
+                        "description": ""
+                    }
+                },
+                {
+                    "id": "c124dd76-351e-4ec6-92a8-3c1aa65df5d4",
+                    "name": "Update User",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/update",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "update"
+                            ]
+                        },
+                        "description": "NOTE: Controller method may be missing.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "[]",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "3f9a0d5f-5112-444a-b47e-ad889fb48d2e",
+                    "name": "Pusher Beams Auth",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/pusher/beams-auth?user_id={{user_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "pusher",
+                                "beams-auth"
+                            ],
+                            "query": [
+                                {
+                                    "key": "user_id",
+                                    "value": "{{user_id}}"
+                                }
+                            ]
+                        },
+                        "description": "user_id query must match authenticated user."
+                    }
+                },
+                {
+                    "id": "96dcedce-da05-403f-86ce-4aca93435a45",
+                    "name": "Mark Notifications Read",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/notifications/read",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "notifications",
+                                "read"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"notifications\": [\n        1,\n        2,\n        3\n    ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "deeb158b-1d93-475f-8082-141c194d6aa2",
+                    "name": "Mobile Vuforia Keys",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/key",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "key"
+                            ]
+                        },
+                        "description": "Vuforia/mobile configuration keys."
+                    }
+                },
+                {
+                    "id": "9c3d5fbf-5c52-45b0-910a-47f841ea7da1",
+                    "name": "List Users (stub)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/users",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "users"
+                            ]
+                        },
+                        "description": "Stub \u2013 may return empty."
+                    }
+                },
+                {
+                    "id": "0bb6208f-9d68-4887-87aa-22ffd3901544",
+                    "name": "Get User (stub)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/users/{{user_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "users",
+                                "{{user_id}}"
+                            ]
+                        },
+                        "description": ""
+                    }
+                }
+            ],
+            "auth": {
+                "type": "bearer",
+                "bearer": [
+                    {
+                        "key": "token",
+                        "value": "{{access_token}}",
+                        "type": "string"
+                    }
+                ]
+            },
+            "description": "Requires Bearer {{access_token}} from Auth folder."
+        },
+        {
+            "id": "fffd78f4-2fc9-4bb9-8073-f0f1a424645d",
+            "name": "Mobile API (Public)",
+            "item": [
+                {
+                    "id": "d8b44322-0d55-4e17-b709-c94d04224b59",
+                    "name": "Team Experiences",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/exp/{{team_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "exp",
+                                "{{team_id}}"
+                            ]
+                        },
+                        "description": "NOTE: Controller method TeamViewContoller may be missing."
+                    }
+                },
+                {
+                    "id": "5fd64339-d762-4e30-bbb6-9d45096c1751",
+                    "name": "Key Exchange",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{key2_auth_secret}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/key2",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "key2"
+                            ]
+                        },
+                        "description": "Requires custom Authorization header secret."
+                    }
+                }
+            ],
+            "description": "No Bearer token required."
+        },
+        {
+            "id": "5a7ad67d-1dff-4e7e-8c97-52215fea78a6",
+            "name": "Campaigns & Ads",
+            "item": [
+                {
+                    "id": "74f20ec8-2d40-4f8d-a5ec-07659bfe1259",
+                    "name": "List Campaigns",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/campaigns",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "campaigns"
+                            ]
+                        },
+                        "description": "Requires web session auth."
+                    }
+                },
+                {
+                    "id": "9cb5ef20-2107-4d7c-95bd-393d6e697e36",
+                    "name": "Get Campaign",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/campaigns/{{campaign_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "campaigns",
+                                "{{campaign_id}}"
+                            ]
+                        },
+                        "description": ""
+                    }
+                },
+                {
+                    "id": "2b54c657-9d7e-44ad-9767-ad5f2e4912d0",
+                    "name": "Create Campaign",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/campaigns",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "campaigns"
+                            ]
+                        },
+                        "description": "Web route \u2013 session auth. Create uses /campaigns not /api/campaigns.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Summer Campaign\",\n    \"start_date\": \"2026-06-01\",\n    \"end_date\": \"2026-08-31\",\n    \"campaign_type\": 1,\n    \"daily_budget\": 50,\n    \"licensed_discount\": 10,\n    \"total_amount\": 1500\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "1c513e04-649b-4ed2-a490-bbb86361924e",
+                    "name": "Update Campaign",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/campaigns/{{campaign_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "campaigns",
+                                "{{campaign_id}}"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Summer Campaign Updated\",\n    \"start_date\": \"2026-06-01\",\n    \"end_date\": \"2026-08-31\",\n    \"campaign_type\": 1,\n    \"licensed_discount\": 10,\n    \"total_amount\": 1500,\n    \"landing_page_url\": \"https://example.com\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "764d2747-8e6a-41d3-a554-957752021013",
+                    "name": "Delete Campaign",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/campaigns/{{campaign_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "campaigns",
+                                "{{campaign_id}}"
+                            ]
+                        },
+                        "description": ""
+                    }
+                },
+                {
+                    "id": "e31bcc11-1282-41a6-b79c-12b32523abc0",
+                    "name": "Upload CTA Button",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/campaigns/cta-button-upload",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "campaigns",
+                                "cta-button-upload"
+                            ]
+                        },
+                        "description": "No auth middleware. Multipart field: cta_btn",
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "cta_btn",
+                                    "type": "file",
+                                    "src": ""
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "id": "6f3062c5-cba7-438a-8f5d-6107e28c3a4d",
+                    "name": "Upload Brand Logo",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/campaigns/brand-logo/upload",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "campaigns",
+                                "brand-logo",
+                                "upload"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "brand_logo",
+                                    "type": "file",
+                                    "src": ""
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "id": "7459f2c3-ebd2-489f-972f-8c2c0ac79e63",
+                    "name": "Assign Ad to Campaign",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/campaigns/{{campaign_id}}/ads/{{ad_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "campaigns",
+                                "{{campaign_id}}",
+                                "ads",
+                                "{{ad_id}}"
+                            ]
+                        },
+                        "description": ""
+                    }
+                },
+                {
+                    "id": "2e1d8bec-fb27-404c-8b2f-375c561759b3",
+                    "name": "Remove Ad from Campaign",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/campaigns/{{campaign_id}}/ads/{{ad_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "campaigns",
+                                "{{campaign_id}}",
+                                "ads",
+                                "{{ad_id}}"
+                            ]
+                        },
+                        "description": ""
+                    }
+                },
+                {
+                    "id": "e287fac8-cbb6-4eba-b33b-4cc3e3082725",
+                    "name": "Upload Ad Video",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/ads/video-upload",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "ads",
+                                "video-upload"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "video",
+                                    "type": "file",
+                                    "src": ""
+                                }
+                            ]
+                        }
+                    }
+                }
+            ],
+            "description": "Campaign routes mix session auth and unauthenticated uploads."
+        },
+        {
+            "id": "eeae9dc9-2cde-4ecb-83d4-e872b9135721",
+            "name": "Admin",
+            "item": [
+                {
+                    "id": "e5ac1fd3-6e4e-4369-a77c-c60d649f7e09",
+                    "name": "List Users",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/admin/users",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "users"
+                            ]
+                        },
+                        "description": "Requires admin role + session."
+                    }
+                },
+                {
+                    "id": "011b8df8-6222-4f33-ae64-fd148ca6a4ee",
+                    "name": "Search Users",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/admin/users/search/{{user_email}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "users",
+                                "search",
+                                "{{user_email}}"
+                            ]
+                        },
+                        "description": ""
+                    }
+                },
+                {
+                    "id": "89ce3415-0064-401d-b0a9-b24841c31181",
+                    "name": "Get User",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/admin/users/{{user_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "users",
+                                "{{user_id}}"
+                            ]
+                        },
+                        "description": ""
+                    }
+                },
+                {
+                    "id": "edb6db8c-79d5-45a0-b6bc-e79d4715ba4f",
+                    "name": "Add Role",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/admin/users/add-role",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "users",
+                                "add-role"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"id\": \"{{user_id}}\",\n    \"roleEnterprise\": \"admin\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "2001d75c-8556-4101-a053-3a95327bea97",
+                    "name": "Remove Role",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/admin/users/remove-role",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "users",
+                                "remove-role"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"id\": \"{{user_id}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                }
+            ],
+            "description": "Admin panel APIs. Session cookie + admin role required."
+        },
+        {
+            "id": "ee30dcb0-5bd4-49f0-b5d9-5013691681bb",
+            "name": "Advertiser",
+            "item": [
+                {
+                    "id": "6344c1d6-f21f-4f09-94b5-67e9df8a790f",
+                    "name": "List Ads",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/advertisers/ads",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "advertisers",
+                                "ads"
+                            ]
+                        },
+                        "description": ""
+                    }
+                },
+                {
+                    "id": "1436a91e-47f0-495d-bddc-bdf012f5eb02",
+                    "name": "Get Ad",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/advertisers/ads/{{ad_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "advertisers",
+                                "ads",
+                                "{{ad_id}}"
+                            ]
+                        },
+                        "description": ""
+                    }
+                },
+                {
+                    "id": "29e080d2-f405-4c02-93c1-c052c67e1d22",
+                    "name": "Create Ad",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/advertisers/ads",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "advertisers",
+                                "ads"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Advertiser Ad\",\n    \"type\": 1,\n    \"video_url\": \"campaigns/videos/sample.mp4\",\n    \"call_to_action_url\": \"https://example.com\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "6b52658a-d061-4f04-be92-3809229ceee5",
+                    "name": "Update Ad",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/advertisers/ads/{{ad_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "advertisers",
+                                "ads",
+                                "{{ad_id}}"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Updated Advertiser Ad\",\n    \"type\": 1,\n    \"video_url\": \"campaigns/videos/sample.mp4\",\n    \"call_to_action_url\": \"https://example.com\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "754a78b9-7f8d-4dd5-9bcb-e2e38090badc",
+                    "name": "Delete Ad",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/advertisers/ads/{{ad_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "advertisers",
+                                "ads",
+                                "{{ad_id}}"
+                            ]
+                        },
+                        "description": ""
+                    }
+                }
+            ],
+            "description": "Advertiser role + session required."
+        },
+        {
+            "id": "6bc289a0-bb9c-46c1-993b-81a1cca017e8",
+            "name": "Augmentations",
+            "item": [
+                {
+                    "id": "07a215ca-164f-4fb5-ac2c-b1b2a2f3bf36",
+                    "name": "Create Experience",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/augmentations",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "augmentations"
+                            ]
+                        },
+                        "description": "Multipart create. Returns redirect, not JSON.",
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "ad",
+                                    "value": "free",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "name",
+                                    "value": "My Experience",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "armode",
+                                    "value": "video",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "target_image_url",
+                                    "type": "file",
+                                    "src": ""
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "id": "a6d90dad-0707-482b-ba85-b9b0cce39249",
+                    "name": "Upload Target Preview",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/augmentations/create/target",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "augmentations",
+                                "create",
+                                "target"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "file",
+                                    "type": "file",
+                                    "src": ""
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "id": "cf8b105a-27d2-4016-96ee-12f9ef267314",
+                    "name": "Upload AR Logo Preview",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/augmentations/create/arlogo",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "augmentations",
+                                "create",
+                                "arlogo"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "file",
+                                    "type": "file",
+                                    "src": ""
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "id": "e75ca7be-d687-49a0-a7a6-7e2924b003da",
+                    "name": "Upload CTA Button Preview",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/augmentations/create/ctaBtn",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "augmentations",
+                                "create",
+                                "ctaBtn"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "file",
+                                    "type": "file",
+                                    "src": ""
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "id": "bd039605-02f6-42ee-b223-cae395793005",
+                    "name": "Edit Target Preview",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/augmentations/1/edit/target",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "augmentations",
+                                "1",
+                                "edit",
+                                "target"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "file",
+                                    "type": "file",
+                                    "src": ""
+                                }
+                            ]
+                        }
+                    }
+                }
+            ],
+            "description": "AR experience creation and image preview uploads."
+        },
+        {
+            "id": "b6c3aaee-c50b-4f4d-9a90-5c503f5acfce",
+            "name": "Spark - Core",
+            "item": [
+                {
+                    "id": "baf355a3-c164-475e-9455-27015bb8f192",
+                    "name": "Refresh CSRF Token",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/spark/token",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "spark",
+                                "token"
+                            ]
+                        },
+                        "description": ""
+                    }
+                },
+                {
+                    "id": "3aabdcbe-d2bd-4bf0-92cb-f36249ba3ee1",
+                    "name": "Current User",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/user/current",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "user",
+                                "current"
+                            ]
+                        },
+                        "description": ""
+                    }
+                },
+                {
+                    "id": "b3cb4a2f-669d-4623-a546-511297a8fa01",
+                    "name": "List ARGroups",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/ARGroups",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "ARGroups"
+                            ]
+                        },
+                        "description": ""
+                    }
+                },
+                {
+                    "id": "daa4f283-fefd-447c-8ca0-b8250539bc41",
+                    "name": "Current ARGroup",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/ARGroups/current",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "ARGroups",
+                                "current"
+                            ]
+                        },
+                        "description": ""
+                    }
+                },
+                {
+                    "id": "0d1e62cc-92b7-4cb7-861b-0b5997cdc991",
+                    "name": "Get ARGroup",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/ARGroups/{{team_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "ARGroups",
+                                "{{team_id}}"
+                            ]
+                        },
+                        "description": ""
+                    }
+                },
+                {
+                    "id": "403d0bfd-19b3-4164-b65e-86933e29a41b",
+                    "name": "Recent Notifications",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/notifications/recent",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "notifications",
+                                "recent"
+                            ]
+                        },
+                        "description": ""
+                    }
+                },
+                {
+                    "id": "3d6cc896-4b01-4354-b631-73df2836c2cb",
+                    "name": "Mark Notifications Read (Web)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/notifications/read",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "notifications",
+                                "read"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"notifications\": [\n        \"notification-id-here\"\n    ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "4e6e9ac3-763f-4336-afa0-121ba971561c",
+                    "name": "List Plans",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/spark/plans",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "spark",
+                                "plans"
+                            ]
+                        },
+                        "description": ""
+                    }
+                },
+                {
+                    "id": "9a5a10e7-6302-4e68-8739-f8afcc5475e6",
+                    "name": "Support Email",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/support/email",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "support",
+                                "email"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"from\": \"{{user_email}}\",\n    \"subject\": \"Support\",\n    \"message\": \"Help needed\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "3c7319b8-384e-44da-85d5-3c73b29d9ba1",
+                    "name": "Buy View Packs",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/settings/ARGroups/buy/viewpacks",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "settings",
+                                "ARGroups",
+                                "buy",
+                                "viewpacks"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"teamId\": \"{{team_id}}\",\n    \"quantity\": 1\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "4276d8c3-79fd-47d4-a67b-8c847299fa1e",
+                    "name": "Create Manual Subscription",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/settings/ARGroups/create/manual/subscription/{{team_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "settings",
+                                "ARGroups",
+                                "create",
+                                "manual",
+                                "subscription",
+                                "{{team_id}}"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"plan\": \"plan_stripe_id_here\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "a5e40c8f-e2c1-4f56-9cb3-c2e2eb6d97d1",
+                    "name": "Bulk Invitations",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/settings/ARGroups/{{team_id}}/bulk-invitations",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "settings",
+                                "ARGroups",
+                                "{{team_id}}",
+                                "bulk-invitations"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "file",
+                                    "type": "file",
+                                    "src": ""
+                                }
+                            ]
+                        }
+                    }
+                }
+            ],
+            "description": "Laravel Spark web APIs. Requires session cookie + CSRF."
+        },
+        {
+            "id": "f7b337de-8502-4e2e-9b38-cac34a5ba7de",
+            "name": "Spark - Settings",
+            "item": [
+                {
+                    "id": "4bd9b501-bb59-4df4-b285-307ad69588d7",
+                    "name": "Update Contact",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/settings/contact",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "settings",
+                                "contact"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"John Doe\",\n    \"email\": \"{{user_email}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "3fbe5119-d887-4528-980c-ac3b8b2901bd",
+                    "name": "Update Password",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/settings/password",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "settings",
+                                "password"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"current_password\": \"\",\n    \"password\": \"\",\n    \"password_confirmation\": \"\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "2b4122df-77bc-45ea-9da0-20fe9eb761aa",
+                    "name": "List API Tokens",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/settings/api/tokens",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "settings",
+                                "api",
+                                "tokens"
+                            ]
+                        },
+                        "description": ""
+                    }
+                },
+                {
+                    "id": "c6433ae0-fa18-46c0-b86d-5c4c7f6aac9b",
+                    "name": "Create API Token",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/settings/api/token",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "settings",
+                                "api",
+                                "token"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Postman Token\",\n    \"abilities\": []\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "9cedfbc2-fb8f-4174-ad6c-4939617dc5bc",
+                    "name": "Team Invitations",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/settings/ARGroups/{{team_id}}/invitations",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "settings",
+                                "ARGroups",
+                                "{{team_id}}",
+                                "invitations"
+                            ]
+                        },
+                        "description": ""
+                    }
+                },
+                {
+                    "id": "848c8668-f5d7-41a6-a62c-0ca0416e3991",
+                    "name": "Send Invitation",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/settings/ARGroups/{{team_id}}/invitations",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "settings",
+                                "ARGroups",
+                                "{{team_id}}",
+                                "invitations"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"invite@example.com\",\n    \"role\": \"member\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "e01a75d8-bd2f-4a89-bcde-7aadc71d7285",
+                    "name": "Team Roles",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/settings/ARGroups/roles",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "settings",
+                                "ARGroups",
+                                "roles"
+                            ]
+                        },
+                        "description": ""
+                    }
+                },
+                {
+                    "id": "e9f42018-3408-4455-9ff0-fbd33ca527e1",
+                    "name": "Team Invoices",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/settings/ARGroups/{{team_id}}/invoices",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "settings",
+                                "ARGroups",
+                                "{{team_id}}",
+                                "invoices"
+                            ]
+                        },
+                        "description": ""
+                    }
+                }
+            ],
+            "description": "User and team settings. Session required."
+        },
+        {
+            "id": "269bd3a7-982e-4f96-9052-aabc6aa53c11",
+            "name": "Passport OAuth Management",
+            "item": [
+                {
+                    "id": "b2a39ba6-fc3d-4911-88b7-282e195eba08",
+                    "name": "List Authorized Tokens",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/oauth/tokens",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "oauth",
+                                "tokens"
+                            ]
+                        },
+                        "description": ""
+                    }
+                },
+                {
+                    "id": "66bc93ba-13cd-4a57-8c4f-6274a37fab44",
+                    "name": "Revoke Authorized Token",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/oauth/tokens/1",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "oauth",
+                                "tokens",
+                                "1"
+                            ]
+                        },
+                        "description": ""
+                    }
+                },
+                {
+                    "id": "9b312728-b2c0-4769-90b0-2271b41d2f94",
+                    "name": "List OAuth Clients",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/oauth/clients",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "oauth",
+                                "clients"
+                            ]
+                        },
+                        "description": ""
+                    }
+                },
+                {
+                    "id": "10b637f0-1fcf-49e9-b0ef-3f4eccc10e73",
+                    "name": "List Personal Access Tokens",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/oauth/personal-access-tokens",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "oauth",
+                                "personal-access-tokens"
+                            ]
+                        },
+                        "description": ""
+                    }
+                },
+                {
+                    "id": "cf02b440-55d2-4017-aaab-6e3e4c107567",
+                    "name": "Create Personal Access Token",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/oauth/personal-access-tokens",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "oauth",
+                                "personal-access-tokens"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Postman PAT\",\n    \"scopes\": []\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "id": "99601f98-7718-45db-bef4-66abcf522231",
+                    "name": "List OAuth Scopes",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "X-CSRF-TOKEN",
+                                "value": "{{csrf_token}}"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/oauth/scopes",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "oauth",
+                                "scopes"
+                            ]
+                        },
+                        "description": ""
+                    }
+                }
+            ],
+            "description": "Passport management UI APIs. Session required."
+        },
+        {
+            "id": "e4325e72-d779-45ad-aa15-d33974c7508f",
+            "name": "Misc",
+            "item": [
+                {
+                    "id": "71e7f930-215f-4008-bd51-f4dad7e80096",
+                    "name": "Hunt Leaderboard",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/hunt/leaderboard",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "hunt",
+                                "leaderboard"
+                            ]
+                        },
+                        "description": "Returns HTML page."
+                    }
+                },
+                {
+                    "id": "86197f17-91d8-4578-8683-b381ec858bd0",
+                    "name": "Geocode Countries",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/geocode/country",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "geocode",
+                                "country"
+                            ]
+                        },
+                        "description": ""
+                    }
+                },
+                {
+                    "id": "f45ffb0f-397f-47ad-ae7b-c7eacbda5ebb",
+                    "name": "Validate Coupon",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/coupon/COUPON_CODE",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "coupon",
+                                "COUPON_CODE"
+                            ]
+                        },
+                        "description": ""
+                    }
+                },
+                {
+                    "id": "1f1f1330-9cf9-4cf6-ac1d-69b15c9d18c0",
+                    "name": "Calculate Tax Rate",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/tax-rate",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "tax-rate"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"address\": \"\",\n    \"city\": \"\",\n    \"state\": \"\",\n    \"zip\": \"\",\n    \"country\": \"US\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

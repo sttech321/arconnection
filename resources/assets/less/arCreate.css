@@ -1,0 +1,392 @@
+
+body {
+
+/* background-image: url("/img/parallaxREMG2.jpg"); */
+/* background-repeat:ST; */
+background-color:rgb(250, 250, 253);
+background-size: cover;
+}
+
+.parallax {
+    /* The image used */
+    /* background-image: url("/img/photo-TEXTURE.jpg"); */
+
+    /* Set a specific height */
+    /* height: 1200px; */
+
+    /* Create the parallax scrolling effect */
+    /* background-attachment: fixed;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover; */
+}
+
+.parallax2 {
+    /* The image used */
+    /* background-image: url("/img/parallaxREMG.jpg"); */
+
+    /* Set a specific height */
+
+    /* height: 1300px; */
+
+    /* Create the parallax scrolling effect */
+
+    /* background-attachment: fixed;
+    background-position: center;
+    background-repeat: repeat-y;
+    background-size: cover; */
+}
+
+.help-tips{
+  padding-bottom: 15px;
+  padding-left:30px;
+  color:#464444;
+  font-size:1em;
+}
+
+
+
+.with-navbar{
+  padding-top: 75px;
+}
+
+
+
+.videoMode{
+  width:335px;
+  background-color:#f2f4f7;
+  background-color:#ffffff;
+  display:inline-block;
+  align-items: center;
+  text-align: left;
+  /* float:left; */
+  clear:none;
+  padding:6px;
+  margin:3px;
+  height:630px;
+  margin-bottom:20px;
+
+}
+.threeDMode{
+width:335px;
+background-color:#f2f4f7;
+background-color:#ffffff;
+display:inline-block;
+align-items: center;
+text-align: left;
+/* float:left; */
+  clear:none;
+padding:6px;
+margin:3px;
+height:630px;
+margin-bottom:20px;
+}
+
+
+
+
+.checker {
+background-color:#ccc;
+background-image: url("/img/Transparency1000.jpg");
+}
+
+.ARpane-V {
+/* background-color:#ccc;
+background-image: url("/img/b2.jpg");
+background-size: cover; */
+/* -webkit-box-shadow: 3px 3px 4px 0 rgba(0,0,0,0.5) ;
+box-shadow: 3px 3px 19px -1px rgba(0,0,0,0.2); */
+border:3px;
+border-color:#4286f4;
+border-style: solid;
+border-radius:20px;
+}
+
+.ARpane-D {
+/* background-color:#ccc;
+background-image: url("/img/b2.jpg");
+background-size: cover; */
+/* -webkit-box-shadow: 3px 3px 4px 0 rgba(0,0,0,0.5) ;
+box-shadow: 3px 3px 19px -1px rgba(0,0,0,0.2); */
+border:3px;
+border-color: #4ccc1e;
+border-style: solid;
+border-radius:20px;
+}
+
+.key{
+  width:35px;
+  background-color:#ffffff;
+}
+
+.ARTargetpane-V {
+background-color:#ccc;
+background-image: url("/img/Transparency1000.jpg");
+background-size:  contain;
+/* -webkit-box-shadow: 3px 3px 4px 0 rgba(0,0,0,0.5) ;
+box-shadow: 3px 3px 19px -1px rgba(0,0,0,0.2); */
+height:160px;
+width:160px;
+/* text-align:center; */
+background-color:#fffefc;
+display:table-cell;
+vertical-align: middle;
+}
+
+
+.arformlable
+{
+
+  color: rgb(255, 255, 255);
+}
+
+
+.ar3D {
+  color: rgb(255, 255, 255);
+
+}
+
+
+.arVideo {
+  color: rgb(255, 255, 255);
+
+}
+
+.arOptions {
+  color: rgb(255, 255, 255);
+
+}
+
+.goLive {
+  background-color: rgb(140, 240, 240);
+
+}
+.bb {
+  background-color: rgb(230, 230, 230);
+
+}
+.bb2 {
+  background-color: rgb(250, 250, 230);
+
+}
+.bb3 {
+  background-color: rgb(147, 11, 187);
+
+}
+.bb4 {
+  background-color: rgb(250, 230, 250);
+
+}
+
+.font-weight-bold{
+  font-weight: 700;
+  margin:0;
+  padding:0;
+  font-size: 24px;
+}
+
+.padless{
+  padding: 5px;
+  margin: 5px;
+    font-size: 24px;
+}
+
+.remleft{
+  float:left;
+}
+.panel-footer{
+
+  clear:both;
+}
+.vcenter {
+    display: inline-block;
+    vertical-align: middle;
+    float: none;
+}
+
+.loader {
+  background-color:#d5deed;
+vertical-align: middle;
+padding: 5px;
+margin-right: 15px;
+margin-bottom: 6px;
+  display: inline-block;
+    border: 4px solid #e5eefc; /* Light grey */
+    border-top: 4px solid #3498db; /* Blue */
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.gradient-pattern {
+  padding: 15px;
+  padding-top:  30px;
+  -webkit-box-sizing: content-box;
+  -moz-box-sizing: content-box;
+  box-sizing: content-box;
+  width: 98%;
+  height: 200px;
+  position: relative;
+  overflow: auto;
+  border: none;
+
+
+  -o-text-overflow: clip;
+  text-overflow: clip;
+  background: -webkit-linear-gradient(-90deg, rgba(206,219,233,1) 0, rgba(170,197,222,1) 17%, rgba(97,153,199,1) 50%, rgba(58,132,195,1) 51%, rgba(65,154,214,1) 59%, rgba(75,184,240,1) 71%, rgba(58,139,194,1) 84%, rgba(38,85,139,1) 100%), -webkit-linear-gradient(90deg, #FFFFFF 2px, rgba(0,0,0,0) 2px), -webkit-linear-gradient(0deg, #FFFFFF 2px, rgba(0,0,0,0) 2px), -webkit-linear-gradient(90deg, rgba(255,255,255,0.298039) 1px, rgba(0,0,0,0) 1px), -webkit-linear-gradient(0deg, rgba(255,255,255,0.298039) 1px, rgba(0,0,0,0) 1px), rgba(214,214,214,1);
+  background: -moz-linear-gradient(180deg, rgba(206,219,233,1) 0, rgba(170,197,222,1) 17%, rgba(97,153,199,1) 50%, rgba(58,132,195,1) 51%, rgba(65,154,214,1) 59%, rgba(75,184,240,1) 71%, rgba(58,139,194,1) 84%, rgba(38,85,139,1) 100%), -moz-linear-gradient(0deg, #FFFFFF 2px, rgba(0,0,0,0) 2px), -moz-linear-gradient(90deg, #FFFFFF 2px, rgba(0,0,0,0) 2px), -moz-linear-gradient(0deg, rgba(255,255,255,0.298039) 1px, rgba(0,0,0,0) 1px), -moz-linear-gradient(90deg, rgba(255,255,255,0.298039) 1px, rgba(0,0,0,0) 1px), rgba(214,214,214,1);
+  background: linear-gradient(180deg, rgba(206,219,233,1) 0, rgba(170,197,222,1) 17%, rgba(97,153,199,1) 50%, rgba(58,132,195,1) 51%, rgba(65,154,214,1) 59%, rgba(75,184,240,1) 71%, rgba(58,139,194,1) 84%, rgba(38,85,139,1) 100%), linear-gradient(0deg, #FFFFFF 2px, rgba(0,0,0,0) 2px), linear-gradient(90deg, #FFFFFF 2px, rgba(0,0,0,0) 2px), linear-gradient(0deg, rgba(255,255,255,0.298039) 1px, rgba(0,0,0,0) 1px), linear-gradient(90deg, rgba(255,255,255,0.298039) 1px, rgba(0,0,0,0) 1px), rgba(214,214,214,1);
+  background-position: 50% 50%, -2px -2px, -2px -2px, -1px -1px, -1px -1px;
+  -webkit-background-origin: padding-box;
+  background-origin: padding-box;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-background-size: auto auto, 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  background-size: auto auto, 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  -webkit-box-shadow: 3px 3px 4px 0 rgba(0,0,0,0.5) inset;
+  box-shadow: 3px 3px 19px -1px rgba(0,0,0,0.2) inset;
+  background: rgba(1,1,1,0.1);
+  color:rgba(1,1,1,1);
+}
+.gradient-pattern2 {
+  padding: 15px;
+  padding-top:  30px;
+  padding-bottom: 30px;
+  -webkit-box-sizing: content-box;
+  -moz-box-sizing: content-box;
+  box-sizing: content-box;
+  margin: 9px;
+  overflow: auto;
+  border: none;
+  -o-text-overflow: clip;
+  text-overflow: clip;
+  background-position: 100% 50%, -2px -2px, -2px -2px, -1px -1px, -1px -1px;
+  -webkit-background-origin: padding-box;
+  background-origin: padding-box;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-background-size: cover, 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  background-size: cover, 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  -webkit-box-shadow: 3px 3px 19px -1px rgba(0,0,0,0.5) inset;
+  box-shadow: 3px 3px 19px -1px rgba(0,0,0,0.1) inset;
+  background: rgba(250,250,255,1);
+  color:rgba(1,1,1,1);
+   /* background-image: url("/img/remFilmBase5.jpg"); */
+}
+
+.gradient-patternStart {
+
+  -webkit-box-sizing: content-box;
+  -moz-box-sizing: content-box;
+  box-sizing: content-box;
+  height: 30%;
+  margin: 9px;
+  padding: 4px;
+  overflow: auto;
+  border: none;
+  padding: 15px;
+  padding-top:  30px;
+  -o-text-overflow: clip;
+  text-overflow: clip;
+  -webkit-background-origin: padding-box;
+  background-origin: padding-box;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-background-size: contain ;
+  background-size: contain ;
+  -webkit-box-shadow: 3px 3px 19px -1px rgba(0,0,0,0.2) inset;
+  box-shadow: 3px 3px 19px -1px rgba(0,0,0,0.2) inset;
+  color:rgba(1,1,1,1);
+  /* background: rgba(250,255,255,1); */
+  background-color:#ffffff;
+ /* background-image: url("/img/backcloud3.jpg"); */
+}
+
+.gradient-patternOPT {
+  padding: 15px;
+  padding-top:  30px;
+  -webkit-box-sizing: content-box;
+  -moz-box-sizing: content-box;
+  box-sizing: content-box;
+  margin: 9px;
+  overflow: auto;
+  border: none;
+  padding: 15px;
+  padding-top:  30px;
+  -o-text-overflow: clip;
+  text-overflow: clip;
+  -webkit-background-origin: padding-box;
+  background-origin: padding-box;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-background-size: cover, 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  background-size: cover, 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  -webkit-box-shadow: 3px 3px 19px -1px rgba(0,0,0,0.2) inset;
+  box-shadow: 3px 3px 19px -1px rgba(0,0,0,0.2) inset;
+  background: rgba(1,1,1,0.1);
+  color:rgba(1,1,1,1);
+  /* background-image: url("/img/parallaxREMG2.jpg"); */
+}
+
+
+.gradient-pattern3d {
+  padding: 15px;
+  padding-top:  30px;
+  -webkit-box-sizing: content-box;
+  -moz-box-sizing: content-box;
+  box-sizing: content-box;
+  margin: 9px;
+  overflow: auto;
+  border: none;
+  background-size: cover, 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  -webkit-box-shadow: 3px 3px 19px -1px rgba(0,0,0,0.1) inset;
+  box-shadow: 3px 3px 19px -1px rgba(0,0,0,0.1) inset;
+  color:rgba(1,1,1,1);
+   /* background-image: url("/img/parallaxREMG.jpg"); */
+}
+
+
+.progressdisplay{
+position:relative;
+border: 0px;
+background-image: url("/images/ui/WEBUI1.jpg");
+width:462px;
+height:600px;
+left:0px;
+top:0px;
+}
+.target img{
+display:block;
+position:absolute;
+left :62px;
+top:145px;
+max-height:300px;
+max-width:300px;
+
+}
+.arlogo{
+display:block;
+position:absolute;
+left :55px;
+top:458px;
+width:70px;
+height:70px;
+}
+.tmpbtn{
+display:block;
+position:absolute;
+left :152px;
+top:470px;
+width:180px;
+height:60px;
+}
+.ajaxtarget img{
+max-width: 400px;
+max-height:400px;
+}

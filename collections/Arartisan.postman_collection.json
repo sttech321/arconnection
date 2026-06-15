@@ -1,0 +1,199 @@
+{
+	"info": {
+		"_postman_id": "34c834ae-86a1-4c71-920d-deca89036ca0",
+		"name": "Arartisan",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "localhost:4010/ad/serve",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"id": "af4f9838-1673-4288-aa34-8fb686eccd1d",
+						"exec": [
+							"pm.variables.get(\"variable_key\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"grant_type\":\"password\",\n    \"client_id\": 7,    \n    \"client_secret\": \"rgZW50fcsDLFdYeNoA11hsgqSGVI1uyT799dHsKf\",\n    \"username\": \"rmckeever@arartisan.com\",    \n    \"password\": \"12341234\",\n    \"scope\": \"*\"\n }"
+				},
+				"url": {
+					"raw": "localhost:4010/api/ad/serve",
+					"host": [
+						"localhost"
+					],
+					"port": "4010",
+					"path": [
+						"api",
+						"ad",
+						"serve"
+					]
+				},
+				"description": "Api auth for Laravel passport"
+			},
+			"response": []
+		},
+		{
+			"name": "localhost/oauth/token",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"id": "af4f9838-1673-4288-aa34-8fb686eccd1d",
+						"exec": [
+							"pm.variables.get(\"variable_key\");"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "oauth2",
+					"oauth2": [
+						{
+							"key": "addTokenTo",
+							"value": "header",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"grant_type\":\"password\",\n    \"client_id\": 7,    \n    \"client_secret\": \"IjWTVI0SK1bqAwjPMCrWYlwIwpkR1zCXgRzYir5H\",\n    \"username\": \"advertiser@arartisan.com\",    \n    \"password\": \"password\",\n    \"scope\": \"*\"\n }"
+				},
+				"url": {
+					"raw": "localhost:4010/oauth/token",
+					"host": [
+						"localhost"
+					],
+					"port": "4010",
+					"path": [
+						"oauth",
+						"token"
+					]
+				},
+				"description": "Api auth for Laravel passport"
+			},
+			"response": []
+		},
+		{
+			"name": "localhost/api/users",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"id": "af4f9838-1673-4288-aa34-8fb686eccd1d",
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "oauth2",
+					"oauth2": [
+						{
+							"key": "addTokenTo",
+							"value": "header",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json, */*; q=0.01",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"team\": \"Advertiser ARCloud\",\n    \"name\": \"Advertiser\",\n    \"email\": \"advertiser@arartisan.com\",\n    \"password\": \"password\"\n}"
+				},
+				"url": {
+					"raw": "localhost:4010/api/users",
+					"host": [
+						"localhost"
+					],
+					"port": "4010",
+					"path": [
+						"api",
+						"users"
+					]
+				},
+				"description": "Api register user"
+			},
+			"response": []
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiIsImp0aSI6IjI0ZGM3NmZlZTc5MTA1NTRjZWJmMjkxOWZlNTk2YjRkZTdhNDM5OTQ5MWZmNGJkYmQ5NjczZjYxMTAxMmEzY2VlN2Q2OTVjMjFiMjY1ZTQ4In0.eyJhdWQiOiI3IiwianRpIjoiMjRkYzc2ZmVlNzkxMDU1NGNlYmYyOTE5ZmU1OTZiNGRlN2E0Mzk5NDkxZmY0YmRiZDk2NzNmNjExMDEyYTNjZWU3ZDY5NWMyMWIyNjVlNDgiLCJpYXQiOjE1NjUzMjIwNTcsIm5iZiI6MTU2NTMyMjA1NywiZXhwIjoxNTY2NjE4MDU3LCJzdWIiOiIxOCIsInNjb3BlcyI6WyIqIl19.la462q-TxajzpRH3QhlWcwAVTktinsl2Nzi6uWhVB5VG7M0wBo6MbYhFw7Wj231zz1msAQoHJWiFa8h8xu3cPyxhaOVKc5Ctij8LYmoPExRI8lupfzatXbtVcxbIRmMdkx-qjHh6JvKR8CaAF4ZpuukLnk4sKKTRShzqaSTIFXuJxVLJc4St8owQ-RQu6a9shbP3fNNiOTIwJk6B_UxPJ-dWCq4WFarHeiqpPBYIcddbac6wEv4OGwY8eahcGmTFtpjlkQLt6VtZoVwOqGrrBsMHaY-w7dbK31Oa5lV9XBVZUV1NDWzsq9uZpCV26nBBAAsvukyVN-_8-EHZaHWzfr-9R96prn0DESKMGnN4iRWEDwIKYfNWhod06wkWJT5xQGkkbz2ok6l12cojUqMeEBEeav2eJcsyz263pILqQCsFqteIN57SU9sO5Nkmw0Q3aExfSXHKNp43QzAvdovMZ4iBCNVJn8EQZ_kC2ZIdAyAxbsi5RSCHAZTo8KJbLz54e8qMlizIRDh81y5jtquRGkj-m9UluwA8V5ftrLixT_VUfgjvxmpWW1Vzl1u4eJCBtZKkmzZbaVt1NO-4bqV4-Q7NC5l1KvgUa-j8htgus4LiUGhl-ql2KJwWhhAvhRKa5RwxFbTiTFIGor6__i_J1UVVRuGnk4Juktkabo9YCmA",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"id": "4985ef39-808c-4f49-bd22-6df04ef8c467",
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"id": "ab48c41a-8857-456c-9497-dc695370a3a2",
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	]
+}

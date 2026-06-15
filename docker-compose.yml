@@ -1,0 +1,73 @@
+###############################################################################
+#                          Generated on phpdocker.io                          #
+###############################################################################
+version: "3.1"
+services:
+
+    redis:
+      image: redis:alpine
+      container_name: arartisan-redis
+
+    mysql:
+      image: mysql:5.7
+      container_name: arartisan-mysql
+      working_dir: /application
+      volumes:
+        - .:/application
+      environment:
+        - MYSQL_ROOT_PASSWORD=root
+        - MYSQL_DATABASE=app
+        - MYSQL_USER=app
+        - MYSQL_PASSWORD=app
+      ports:
+        - "4012:3306"
+
+    webserver:
+      image: nginx:alpine
+      container_name: arartisan-webserver
+      working_dir: /application
+      volumes:
+          - .:/application
+          - ./phpdocker/nginx/conf.d/default.conf:/etc/nginx/conf.d/default.conf
+      ports:
+       - "4010:80"
+      depends_on:
+        - php-fpm
+
+    php-fpm:
+      build: phpdocker/php-fpm
+      container_name: arartisan-php-fpm
+      working_dir: /application
+      environment:
+        XDEBUG_CONFIG: "remote_host=docker.for.mac.host.internal"
+        PHP_IDE_CONFIG: "serverName=arartisan-Docker"
+      volumes:
+        - .:/application
+        - ./phpdocker/php-fpm/php-ini-overrides.ini:/etc/php/7.3/fpm/conf.d/99-overrides.ini
+        # - ./phpdocker/php-fpm/laravel-worker.conf:/etc/supervisor/conf.d/laravel-worker.conf
+
+    phpmyadmin:
+      image: phpmyadmin/phpmyadmin
+      container_name: arartisan-phpmyadmin
+      depends_on:
+        - mysql
+      links:
+        - mysql
+      ports:
+        - "4011:80"
+      environment:
+        PMA_HOST: mysql
+        PMA_PORT: 3306
+        PMA_ARBITRARY: 1
+        PMA_USER: 'root'
+        PMA_PASSWORD: 'root'
+        MYSQL_ROOT_PASSWORD: root
+      volumes:
+        - ./phpdocker/php-fpm/php-ini-overrides.ini:/usr/local/etc/php/php.ini
+            
+    #ffmpeg:
+       #   build: phpdocker/ffmpeg
+        #  container_name: arartisan-ffmpeg
+        #  working_dir: /application
+        #  volumes:
+         #   - .:/application
