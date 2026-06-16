@@ -50,7 +50,7 @@ class AdsController extends Controller
     {
         $campaign = CampaignAdModel::find($campaignAdId);
         $this->authorize('update', $campaign);
-        
+
         // To delete the last folder before creating a new one
         Storage::disk('s3')->delete($campaign->video_url);
 

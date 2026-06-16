@@ -149,7 +149,7 @@ $(document).on('change', '#target_image_url', function(){
                 form_data.append("file", document.getElementById('target_image_url').files[0]);
                 $.ajaxSetup({     headers: {       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')     }   });
                  $.ajax({
-                  url:'/augmentations/create',
+                  url:'/augmentations/create/target',
                   method:"POST",
                   data: form_data,
                   contentType: false,

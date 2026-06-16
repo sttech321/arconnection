@@ -62,7 +62,7 @@ class ARViewController extends Controller
     //public function ExperienceView(Augmentation $augmentation, $augmentation_name, $viewerID, $viewtype)
     public function ExperienceView(Augmentation $augmentation, $augmentation_name, Request $request)
     {
-         //Log::info('Request- '.$request.' Name= '. $augmentation_name);
+        //Log::info('Request- '.$request.' Name= '. $augmentation_name);
 
         $experience = Augmentation::where('name', $augmentation_name)->firstOrFail();
         $owner = $experience->team->owner;
@@ -72,21 +72,21 @@ class ARViewController extends Controller
         // Checking if the team has available views
         if ($owner->isEnterprise()) {
             Licensed_User_Stats::where('user_id', $owner_id)->increment('views');
-//write to team count to viewcount table
+            //write to team count to viewcount table
             $data['augmentation_name'] = $augmentation_name;
             if (Augmentation::where('name', '=', $data['augmentation_name'])->exists()) {
                 $data['augmentation_id'] = Augmentation::where('name', $data['augmentation_name'])->first()->id;
             } else {
                 return response()->json(['message' => 'rock paper scissor error'], 404);
             }
-            $augmentation_id =  $data['augmentation_id'];
+            $augmentation_id = $data['augmentation_id'];
             $team_id = Augmentation::where('id', '=', $augmentation_id)->first()->team_id;
             //Way to store the ID of the ARCloud hit
-            $data['augmentations_next_uuid']= $team_id;
+            $data['augmentations_next_uuid'] = $team_id;
 
             //$data['team_counts_id'] = Team_count::where('team_id', '=', $team_id)->first()->id;
 
-//this check happens after a view so it should trigger a vuforia deactivation so that it is not live.
+            //this check happens after a view so it should trigger a vuforia deactivation so that it is not live.
         } else {
             if (!$experience->team->hasAvailableViews()) {
                 return response()->json(['message' => 'The team does not have available views'], 404);
@@ -102,7 +102,7 @@ class ARViewController extends Controller
             return response()->json(['message' => 'rock paper scissor error'], 404);
         }
 
-        $augmentation_id =  $data['augmentation_id'];
+        $augmentation_id = $data['augmentation_id'];
 
         $team_id = Augmentation::where('id', '=', $augmentation_id)->first()->team_id;
         //Log::info('TeamID '.$team_id);
@@ -460,22 +460,22 @@ class ARViewController extends Controller
         }
     }
 
-        /**
-         * we check if current date is => the set date  and set sub_overage_change_date to null
-         *
-         * @param  Team  $team
-         * @return none
-         */
-        public function reset80PercentEmailSent($team, $date)
-        {
-                $date = date('Y-m-d H:i:s', strtotime($date));
+    /**
+     * we check if current date is => the set date  and set sub_overage_change_date to null
+     *
+     * @param  Team  $team
+     * @return none
+     */
+    public function reset80PercentEmailSent($team, $date)
+    {
+        $date = date('Y-m-d H:i:s', strtotime($date));
 
-                if ($date <= date('Y-m-d H:i:s')) {
-                  $data['sub_overage_change_date'] = null;
-                  $team->metrics->update($data);
-                }
+        if ($date <= date('Y-m-d H:i:s')) {
+            $data['sub_overage_change_date'] = null;
+            $team->metrics->update($data);
+        }
 
-            }
+    }
 
 
 

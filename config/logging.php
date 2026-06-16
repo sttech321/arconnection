@@ -44,6 +44,18 @@ return [
             'level' => 'debug',
             'days' => 14,
         ],
+        'api' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/api.log'),
+            'level' => env('LOG_HTTP_LEVEL', 'info'),
+            'days' => env('LOG_DAILY_DAYS', 14),
+        ],
+        'web' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/web.log'),
+            'level' => env('LOG_HTTP_LEVEL', 'info'),
+            'days' => env('LOG_DAILY_DAYS', 14),
+        ],
         'slack' => [
             'driver' => 'slack',
             'url' => env('LOG_SLACK_WEBHOOK_URL'),

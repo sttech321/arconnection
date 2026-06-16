@@ -1,136 +1,133 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
 use Intervention\Image\ImageManagerStatic as Image;
-use Laravel\Spark\Spark;
 
-class AjaxUpController extends Controller {
-
-//Process temp images, resize local, push to s3Storage- pull s3 url - cleanup temp image
-
-  public function Imageview(Request $request)  {
-
-    if($_FILES["file"]["name"] != '')   {
-       $test = explode('.', $_FILES["file"]["name"]);
-       $ext = end($test);
-       $name = 'ARArt' . rand(000000001, 999999999) . '.' . $ext;
-       //save path
-       $path = 'storage/uploads/' . $name;
-       move_uploaded_file($_FILES["file"]["tmp_name"], $path);
-       //makethumb
-       $resizedTarget = Image::make($path)->resize(275,275, function ($constraint) { $constraint->aspectRatio(); $constraint->upsize(); });
-       $resizedTarget->encode('jpg', 30);
-       //stream to storage/upload
-       $resource = $resizedTarget->stream()->detach();
-       $image = Storage::disk('s3Storage')->put($path, $resource);
-       //GetURL
-       $url = Storage::url($path);
-       // deliverimage
-       echo '<img style="display:block;text-align:center;   border: 2px solid #cccccc; " src="'.$url.'" width="275px"/>';
-       //remove local work file
-       Storage::disk(env('FILESYSTEM_DRIVER', 'public'))->delete('/uploads/'. $name);
-       //will clean up the s3Storage nightly via shelduled job.
-      }
+class AjaxUpController extends Controller
+{
+    public function __construct()
+    {
+        $this->middleware('auth');
     }
 
-    public function ImageEdit(Request $request)  {
-
-      if($_FILES["file"]["name"] != '')   {
-         $test = explode('.', $_FILES["file"]["name"]);
-         $ext = end($test);
-         $name = 'ARArt' . rand(000000001, 999999999) . '.' . $ext;
-         //save path
-         $path = 'storage/uploads/' . $name;
-         move_uploaded_file($_FILES["file"]["tmp_name"], $path);
-         //makethumb
-         $resizedTarget = Image::make($path)->resize(275,275, function ($constraint) { $constraint->aspectRatio(); $constraint->upsize(); });
-         $resizedTarget->encode('jpg', 30);
-         //stream to storage/upload
-         $resource = $resizedTarget->stream()->detach();
-         $image = Storage::disk('s3Storage')->put($path, $resource);
-         //GetURL
-         $url = Storage::url($path);
-         // deliverimage
-         echo '<img style="display:block;text-align:center;   border: 2px solid #ccc; " src="'.$url.'" width="275px"/>';
-         //remove local work file
-         Storage::disk(env('FILESYSTEM_DRIVER', 'public'))->delete('/uploads/'. $name);
-         //will clean up the s3Storage nightly via shelduled job.
-        }
-      }
-
-    public function ArImageview(Request $request)  {
-
-      if($_FILES["file"]["name"] != '')    {
-         $test = explode('.', $_FILES["file"]["name"]);
-         $ext = end($test);
-         $name = 'brand' . rand(000000001, 999999999) . '.' . $ext;
-         $path = 'storage/uploads/' . $name;
-         move_uploaded_file($_FILES["file"]["tmp_name"], $path);
-         $resizedTarget = Image::make($path)->resize(100,100, function ($constraint) { $constraint->aspectRatio(); $constraint->upsize(); });
-         $resizedTarget->encode('jpg', 30);
-         $resource = $resizedTarget->stream()->detach();
-         $image = Storage::disk('s3Storage')->put($path, $resource);
-         $url = Storage::url($path);
-         echo '<img style="max-width:50px;border:1px solid rgb(231, 231, 231);" src="'.$url.'" height="50" width="50"/>';
-         Storage::disk(env('FILESYSTEM_DRIVER', 'public'))->delete('/uploads/'. $name);
-        }
-      }
-
-      public function EditArImageview(Request $request)  {
-
-        if($_FILES["file"]["name"] != '')    {
-           $test = explode('.', $_FILES["file"]["name"]);
-           $ext = end($test);
-           $name = 'brand' . rand(000000001, 999999999) . '.' . $ext;
-           $path = 'storage/uploads/' . $name;
-           move_uploaded_file($_FILES["file"]["tmp_name"], $path);
-           $resizedTarget = Image::make($path)->resize(100,100, function ($constraint) { $constraint->aspectRatio(); $constraint->upsize(); });
-           $resizedTarget->encode('jpg', 30);
-           $resource = $resizedTarget->stream()->detach();
-           $image = Storage::disk('s3Storage')->put($path, $resource);
-           $url = Storage::url($path);
-           echo '<img style="max-width:50px;border:1px solid rgb(231, 231, 231);" src="'.$url.'" height="50" width="50"/>';
-           Storage::disk(env('FILESYSTEM_DRIVER', 'public'))->delete('/uploads/'. $name);
-          }
+    /**
+     * Process temp images, resize locally, push to s3Storage, return preview HTML.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  string  $prefix
+     * @param  int  $width
+     * @param  int  $height
+     * @param  string  $imgStyle
+     * @param  string|null  $imgSizeAttrs
+     * @return void
+     */
+    protected function processPreviewUpload(Request $request, $prefix, $width, $height, $imgStyle, $imgSizeAttrs = null)
+    {
+        if (! $request->hasFile('file') || ! $request->file('file')->isValid()) {
+            return;
         }
 
-      public function BtnImageview(Request $request)  {
+        $uploadedFile = $request->file('file');
+        $ext = strtolower($uploadedFile->getClientOriginalExtension());
+        $name = $prefix.rand(100000001, 999999999).'.'.$ext;
+        $storagePath = 'storage/uploads/'.$name;
 
-        if($_FILES["file"]["name"] != '')    {
-           $test = explode('.', $_FILES["file"]["name"]);
-           $ext = end($test);
-           $name = 'cta' . rand(000000001, 999999999) . '.' . $ext;
-           $path = 'storage/uploads/' . $name;
-           move_uploaded_file($_FILES["file"]["tmp_name"], $path);
-           $resizedTarget = Image::make($path)->resize(100,100, function ($constraint) { $constraint->aspectRatio(); $constraint->upsize(); });
-           $resizedTarget->encode('jpg', 30);
-           $resource = $resizedTarget->stream()->detach();
-           $image = Storage::disk('s3Storage')->put($path, $resource);
-           $url = Storage::url($path);
-           echo '<img style="border:1px solid rgb(231, 231, 231);" src="'.$url.'" height="40" width="120"/>';
-           Storage::disk(env('FILESYSTEM_DRIVER', 'public'))->delete('/uploads/'. $name);
-          }
-      }
-      public function EditBtnImageview(Request $request)  {
+        $workDir = storage_path('app/temp');
+        if (! File::isDirectory($workDir)) {
+            File::makeDirectory($workDir, 0755, true);
+        }
 
-        if($_FILES["file"]["name"] != '')    {
-           $test = explode('.', $_FILES["file"]["name"]);
-           $ext = end($test);
-           $name = 'cta' . rand(000000001, 999999999) . '.' . $ext;
-           $path = 'storage/uploads/' . $name;
-           move_uploaded_file($_FILES["file"]["tmp_name"], $path);
-           $resizedTarget = Image::make($path)->resize(100,100, function ($constraint) { $constraint->aspectRatio(); $constraint->upsize(); });
-           $resizedTarget->encode('jpg', 30);
-           $resource = $resizedTarget->stream()->detach();
-           $image = Storage::disk('s3Storage')->put($path, $resource);
-           $url = Storage::url($path);
-           echo '<img style="border:1px solid rgb(231, 231, 231);" src="'.$url.'" height="40" width="120"/>';
-           Storage::disk(env('FILESYSTEM_DRIVER', 'public'))->delete('/uploads/'. $name);
-          }
-      }
+        $localPath = $workDir.DIRECTORY_SEPARATOR.$name;
+        $uploadedFile->move($workDir, $name);
+
+        $resizedTarget = Image::make($localPath)->resize($width, $height, function ($constraint) {
+            $constraint->aspectRatio();
+            $constraint->upsize();
+        });
+        $resizedTarget->encode('jpg', 30);
+
+        Storage::disk('s3Storage')->put($storagePath, $resizedTarget->stream()->detach());
+
+        $url = Storage::disk('s3Storage')->url($storagePath);
+
+        echo '<img style="'.$imgStyle.'" src="'.$url.'"'.($imgSizeAttrs ? ' '.$imgSizeAttrs : '').'/>';
+
+        File::delete($localPath);
+    }
+
+    public function Imageview(Request $request)
+    {
+        $this->processPreviewUpload(
+            $request,
+            'ARArt',
+            275,
+            275,
+            'display:block;text-align:center; border: 2px solid #cccccc;',
+            'width="275px"'
+        );
+    }
+
+    public function ImageEdit(Request $request)
+    {
+        $this->processPreviewUpload(
+            $request,
+            'ARArt',
+            275,
+            275,
+            'display:block;text-align:center; border: 2px solid #ccc;',
+            'width="275px"'
+        );
+    }
+
+    public function ArImageview(Request $request)
+    {
+        $this->processPreviewUpload(
+            $request,
+            'brand',
+            100,
+            100,
+            'max-width:50px;border:1px solid rgb(231, 231, 231);',
+            'height="50" width="50"'
+        );
+    }
+
+    public function EditArImageview(Request $request)
+    {
+        $this->processPreviewUpload(
+            $request,
+            'brand',
+            100,
+            100,
+            'max-width:50px;border:1px solid rgb(231, 231, 231);',
+            'height="50" width="50"'
+        );
+    }
+
+    public function BtnImageview(Request $request)
+    {
+        $this->processPreviewUpload(
+            $request,
+            'cta',
+            100,
+            100,
+            'border:1px solid rgb(231, 231, 231);',
+            'height="40" width="120"'
+        );
+    }
+
+    public function EditBtnImageview(Request $request)
+    {
+        $this->processPreviewUpload(
+            $request,
+            'cta',
+            100,
+            100,
+            'border:1px solid rgb(231, 231, 231);',
+            'height="40" width="120"'
+        );
+    }
 }

@@ -94,6 +94,11 @@ class AugmentationsController extends Controller
                 return redirect()->route('augmentations.augmentation.index')
                     ->with('success_message', 'Augmentation was successfully added!');
             } catch (\Exception $exception) {
+                Log::error('Augmentation store failed: '.$exception->getMessage(), [
+                    'user_id' => Auth::id(),
+                    'exception' => $exception,
+                ]);
+
                 return back()->withInput()
                     ->withErrors(['unexpected_error' => 'Unexpected error occurred while trying to process your request!']);
             }

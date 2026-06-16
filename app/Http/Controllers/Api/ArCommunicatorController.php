@@ -55,4 +55,26 @@ public $myteam;
 
 return MyTeamsResource::collection($user->teams);
     }
+
+    /**
+     * List active AR experiences for a team the user belongs to.
+     *
+     * @param  \App\Team  $team
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\Resources\Json\AnonymousResourceCollection
+     */
+    public function teamExperiences(Team $team)
+    {
+        $user = Auth::user();
+
+        if (! $user->onTeam($team)) {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
+
+        $experiences = Augmentation::where('team_id', $team->id)
+            ->where('active', 'true')
+            ->orderBy('updated_at', 'DESC')
+            ->get();
+
+        return PullExpResource::collection($experiences);
+    }
 }

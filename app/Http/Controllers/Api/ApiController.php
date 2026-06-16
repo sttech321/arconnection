@@ -129,4 +129,35 @@ class ApiController extends Controller
         ];
         return response()->json($json, '200');
     }
+
+    /**
+     * Update the authenticated mobile user's profile.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function update(Request $request)
+    {
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'name' => 'sometimes|string|max:255',
+        ]);
+
+        if (! empty($validated)) {
+            $user->fill($validated);
+            $user->save();
+        }
+
+        return response()->json([
+            'success' => true,
+            'code' => 200,
+            'message' => 'User updated.',
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+            ],
+        ]);
+    }
 }

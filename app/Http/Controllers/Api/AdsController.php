@@ -45,7 +45,7 @@ class AdsController extends Controller
     }
 
     public function update($CampaignAdId, CampaignAdRequest $request)
-    {   
+    {
         return $this->adsRepo->update($CampaignAdId, $request->all());
     }
 
@@ -57,7 +57,10 @@ class AdsController extends Controller
 
     public function videoUpload(Request $request)
     {
-        
+        $request->validate([
+            'video' => 'required|file|mimes:mp4,mov,avi,wmv|max:51200',
+        ]);
+
         $path = $this->adsRepo->fileUpload($request);
 
         return response()->json(
@@ -79,7 +82,8 @@ class AdsController extends Controller
 
         $type = new AdServeType();
 
-        if ($lastAd) $type->setData($lastAd);
+        if ($lastAd)
+            $type->setData($lastAd);
 
         $service = new AdServeService($type);
 
@@ -93,7 +97,7 @@ class AdsController extends Controller
 
         if ($nextAd) {
 
-                $user->servedAds()->create([
+            $user->servedAds()->create([
                 'ad_id' => $nextAd->getAdId(),
                 'campaign_id' => $nextAd->getCampaignId(),
                 'advertiser_id' => $nextAd->getAdvertiserId()

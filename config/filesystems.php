@@ -1,45 +1,36 @@
 <?php
 
+// Spark hardcodes `Storage::disk('public')`.
+// Augmentations/uploads hardcode `Storage::disk('s3')` and `Storage::disk('s3Storage')`.
+// Set FILESYSTEM_PUBLIC_DRIVER=local in .env for WAMP/dev; production defaults to s3.
+$useLocalFilesystem = env('FILESYSTEM_PUBLIC_DRIVER', 's3') === 'local';
+
+$localPublicDisk = function ($subdir) {
+    return [
+        'driver' => 'local',
+        'root' => storage_path('app/public/'.$subdir),
+        'url' => env('APP_URL').'/storage/'.$subdir,
+        'visibility' => 'public',
+    ];
+};
+
+$s3Credentials = [
+    'key' => env('AWS_ACCESS_KEY_ID'),
+    'secret' => env('AWS_SECRET_ACCESS_KEY'),
+    'region' => env('AWS_DEFAULT_REGION'),
+];
+
 return [
 
     /*
     |--------------------------------------------------------------------------
-    | Default Filesystem Disk
+    | Default Log Channel
     |--------------------------------------------------------------------------
-    |
-    | Here you may specify the default filesystem disk that should be used
-    | by the framework. The "local" disk, as well as a variety of cloud
-    | based disks are available to your application. Just store away!
-    |
     */
 
     'default' => env('FILESYSTEM_DRIVER', 'public'),
 
-    /*
-    |--------------------------------------------------------------------------
-    | Default Cloud Filesystem Disk
-    |--------------------------------------------------------------------------
-    |
-    | Many applications store files both locally and in the cloud. For this
-    | reason, you may specify a default "cloud" driver here. This driver
-    | will be bound as the Cloud disk implementation in the container.
-    |
-    */
-
     'cloud' => env('FILESYSTEM_CLOUD', 's3'),
-
-    /*
-    |--------------------------------------------------------------------------
-    | Filesystem Disks
-    |--------------------------------------------------------------------------
-    |
-    | Here you may configure as many filesystem "disks" as you wish, and you
-    | may even configure multiple disks of the same driver. Defaults have
-    | been setup for each driver as an example of the required options.
-    |
-    | Supported Drivers: "local", "ftp", "s3", "rackspace"
-    |
-    */
 
     'disks' => [
 
@@ -48,53 +39,32 @@ return [
             'root' => storage_path('app'),
         ],
 
-        'public' => [
-          'driver' => 's3',
-          'key' => env('AWS_ACCESS_KEY_ID'),
-          'secret' => env('AWS_SECRET_ACCESS_KEY'),
-          'region' => env('AWS_DEFAULT_REGION'),
-          'bucket' => env('AWS_BUCKET2'),
-          'visibility' => 'public',
-        ],
-        /*'public' => [
-            'driver' => 'local',
-            'root' => storage_path('app/public'),
-            'url' => env('APP_URL').'/storage',
-            'visibility' => 'public',
-        ],*/
+        // Spark profile photos (paths like profiles/xxx.png)
+        'public' => $useLocalFilesystem
+            ? $localPublicDisk('')
+            : array_merge(['driver' => 's3', 'bucket' => env('AWS_BUCKET2'), 'visibility' => 'public'], $s3Credentials),
 
-        's3' => [
-            'driver' => 's3',
-            'key' => env('AWS_ACCESS_KEY_ID'),
-            'secret' => env('AWS_SECRET_ACCESS_KEY'),
-            'region' => env('AWS_DEFAULT_REGION'),
-            'bucket' => env('AWS_BUCKET'),
-            'visibility' => 'public',
-        ],
-        'trash' => [
-            'driver' => 's3',
-            'key' => env('AWS_ACCESS_KEY_ID'),
-            'secret' => env('AWS_SECRET_ACCESS_KEY'),
-            'region' => env('AWS_DEFAULT_REGION'),
-            'bucket' => env('AWS_BUCKET_TRASH'),
-            'visibility' => 'public',
-        ],
-        's3Storage' => [
-            'driver' => 's3',
-            'key' => env('AWS_ACCESS_KEY_ID'),
-            'secret' => env('AWS_SECRET_ACCESS_KEY'),
-            'region' => env('AWS_DEFAULT_REGION'),
-            'bucket' => env('AWS_BUCKET2'),
-            'visibility' => 'public',
-        ],
-        'private' => [
-            'driver' => 's3',
-            'key' => env('AWS_ACCESS_KEY_ID'),
-            'secret' => env('AWS_SECRET_ACCESS_KEY'),
-            'region' => env('AWS_DEFAULT_REGION'),
-            'bucket' => env('AWS_BUCKET3'),
+        's3public' => $useLocalFilesystem
+            ? $localPublicDisk('app-storage')
+            : array_merge(['driver' => 's3', 'bucket' => env('AWS_BUCKET2'), 'visibility' => 'public'], $s3Credentials),
 
-        ],
+        // Main media bucket (augmentation targets, videos, etc.)
+        's3' => $useLocalFilesystem
+            ? $localPublicDisk('media')
+            : array_merge(['driver' => 's3', 'bucket' => env('AWS_BUCKET'), 'visibility' => 'public'], $s3Credentials),
+
+        'trash' => $useLocalFilesystem
+            ? $localPublicDisk('trash')
+            : array_merge(['driver' => 's3', 'bucket' => env('AWS_BUCKET_TRASH'), 'visibility' => 'public'], $s3Credentials),
+
+        // Preview uploads on create form (AjaxUpController)
+        's3Storage' => $useLocalFilesystem
+            ? $localPublicDisk('app-storage')
+            : array_merge(['driver' => 's3', 'bucket' => env('AWS_BUCKET2'), 'visibility' => 'public'], $s3Credentials),
+
+        'private' => $useLocalFilesystem
+            ? $localPublicDisk('private')
+            : array_merge(['driver' => 's3', 'bucket' => env('AWS_BUCKET3')], $s3Credentials),
 
     ],
 

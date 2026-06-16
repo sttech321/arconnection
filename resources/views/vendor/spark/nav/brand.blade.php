@@ -3,7 +3,7 @@
 </a> --}}
 <!-- Branding Image -->
 
-<a class="navbar-brand" href="{{ url('https://arconnex.com') }}">
+<a class="navbar-brand" href="{{ url('/home') }}">
   {{-- <strong><span style="color:black; font-size:24px; font-family:playball;">Publish</span><span style="color:red;font-size:24px;">AR</span></strong>
   <span style="color:#696969; position: relative;font-size:24px;"><sup style="font-size:8px; padding-top:0px; position: absolute;"></sup></span> --}}
 {{-- <img src="../img/PublishAR512.png" alt="" width="200"> --}}

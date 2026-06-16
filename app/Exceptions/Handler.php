@@ -4,6 +4,7 @@ namespace App\Exceptions;
 
 use Exception;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Support\Facades\Log;
 
 class Handler extends ExceptionHandler
 {
@@ -36,7 +37,40 @@ class Handler extends ExceptionHandler
      */
     public function report(Exception $exception)
     {
+        if ($this->shouldReport($exception)) {
+            $this->logExceptionWithContext($exception);
+        }
+
         parent::report($exception);
+    }
+
+    /**
+     * Log exception details to api or web channel for easier debugging.
+     *
+     * @param  \Exception  $exception
+     * @return void
+     */
+    protected function logExceptionWithContext(Exception $exception)
+    {
+        $request = request();
+        $channel = 'web';
+
+        if ($request && ($request->is('api/*') || $request->is('oauth/*'))) {
+            $channel = 'api';
+        }
+
+        $user = $request ? $request->user() : null;
+
+        Log::channel($channel)->error($exception->getMessage(), [
+            'exception' => get_class($exception),
+            'file' => $exception->getFile(),
+            'line' => $exception->getLine(),
+            'method' => $request ? $request->method() : null,
+            'url' => $request ? $request->fullUrl() : null,
+            'path' => $request ? $request->path() : null,
+            'user_id' => $user ? $user->id : null,
+            'user_email' => $user ? $user->email : null,
+        ]);
     }
 
     /**

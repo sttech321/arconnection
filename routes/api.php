@@ -46,15 +46,7 @@ Route::group([
 //Route::post('/view', 'Api\ApiController@GuestViewRegister');
 Route::get('/myarclouds', 'Api\ArCommunicatorController@PullCloudList')->middleware('auth:api');
 
-
-
-Route::get('/exp/{team}', 'Api\ARViewController@TeamViewContoller');
-Route::post('campaigns/cta-button-upload', 'Api\CampaignsController@uploadCtaButton');
-Route::post('campaigns/brand-logo/upload', 'Api\CampaignsController@uploadBrandLogo');
-Route::post('campaigns/{campaign}/ads/{ad}', 'Api\CampaignsController@assignAd');
-Route::delete('campaigns/{campaign}/ads/{ad}', 'Api\CampaignsController@removeAd');
-//Route::resource('campaigns', 'Api\CampaignsController');
-Route::post('ads/video-upload', 'Api\AdsController@videoUpload');
+Route::get('/exp/{team}', 'Api\ArCommunicatorController@teamExperiences')->middleware('auth:api');
 
 Route::post('guest-identity', 'Api\UserController@guestIdentity');
 //Route::post('register', 'Api\UserController@store');
